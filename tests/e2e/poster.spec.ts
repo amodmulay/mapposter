@@ -8,6 +8,8 @@ const marker = (page: Page) => page.locator('.maplibregl-marker');
 
 async function openApp(page: Page) {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(marker(page)).toBeVisible();
   await expect(page.getByText('Loading the map…')).toHaveCount(0);
   await page.waitForTimeout(1500);
@@ -168,6 +170,23 @@ test('security headers allow everything the app needs', async ({ page }) => {
   expect(blocked).toEqual([]);
   expect(unexpected).toEqual([]);
   expect((await page.request.get('/_next/image?url=%2Ffavicon.ico&w=64&q=75')).status()).toBe(404);
+});
+
+test('the opening screen introduces the app, then closes on Escape or by itself', async ({ page }) => {
+  await mockNetwork(page);
+  const intro = page.getByRole('dialog', { name: 'MapPoster' });
+  await page.goto('/');
+  await expect(intro).toContainText('turn its map into a poster');
+  await expect(intro.locator('[data-kiesel]')).not.toHaveCSS('animation-name', 'none');
+  await expect(intro).toHaveCount(0, { timeout: 8000 });
+  await expect(page.getByRole('searchbox')).toBeVisible();
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(intro.locator('[data-kiesel]')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('dialog:modal')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(intro).toHaveCount(0, { timeout: 1000 });
 });
 
 test('fits a phone screen', async ({ page }) => {

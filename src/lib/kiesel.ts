@@ -1,7 +1,7 @@
 /**
  * Kiesel, the pebble mascot shared with Tanken and Pāṭha.
- * The shapes come from https://github.com/amodmulay/kiesel-mascot. Kiesel is never animated:
- * expressions come from the face alone.
+ * The shapes come from https://github.com/amodmulay/kiesel-mascot. Expressions come from the face
+ * alone. Kiesel only moves on the opening screen.
  */
 export type KieselMood = 'content' | 'thinking' | 'happy';
 

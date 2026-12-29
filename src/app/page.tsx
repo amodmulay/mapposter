@@ -2,6 +2,7 @@
 
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { useCallback, useMemo, useRef, useState } from 'react';
+import Intro from '@/components/Intro';
 import PosterPreview from '@/components/PosterPreview';
 import SearchBar from '@/components/SearchBar';
 import Sidebar, { type PosterSettings } from '@/components/Sidebar';
@@ -91,6 +92,7 @@ export default function Home() {
 
   return (
     <div className="flex h-dvh flex-col-reverse overflow-hidden md:flex-row">
+      <Intro />
       <Sidebar
         settings={settings}
         onChange={changeSettings}
