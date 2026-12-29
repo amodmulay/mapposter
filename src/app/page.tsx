@@ -29,6 +29,7 @@ const START_SETTINGS: PosterSettings = {
     subtitle: 'GERMANY',
     showCoordinates: true,
     showPin: true,
+    showKiesel: false,
     titleColor: null,
     subtitleColor: null,
     coordsColor: null,

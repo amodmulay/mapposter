@@ -1,4 +1,5 @@
 import type { Theme } from '@/lib/mapStyle';
+import { KIESEL_BODY_BOX, KIESEL_INK } from '@/lib/kiesel';
 import { formatCoordinates } from './coordinates';
 import { PADDING_FRACTIONS } from './options';
 import type { LngLat, PaddingId, PosterLabels, PosterLayout, Resolution } from './types';
@@ -16,6 +17,11 @@ const CREDIT_SIZE = 20;
 const COORDS_SIZE = 40;
 const LABEL_SHARE = 0.25;
 const LINE_HEIGHT = 1.4;
+const KIESEL_WIDTH = 230;
+const KIESEL_HEIGHT =
+  (KIESEL_WIDTH * (KIESEL_BODY_BOX.bottom - KIESEL_BODY_BOX.top)) / (KIESEL_BODY_BOX.right - KIESEL_BODY_BOX.left);
+/** Space between Kiesel and the right edge of the map, or the labels below. */
+const KIESEL_MARGIN = { right: 110, bottom: 30 };
 
 export interface Rect {
   x: number;
@@ -50,6 +56,8 @@ export interface PosterSpec {
   border: { rect: Rect; width: number; color: string } | null;
   gradient: Rect | null;
   texts: PosterText[];
+  /** The mascot. The rectangle is the visible pebble, without any space around it. */
+  kiesel: (Rect & { color: string; faceColor: string }) | null;
 }
 
 export interface PosterInput {
@@ -115,6 +123,18 @@ export function computePoster({ resolution, layout, padding, theme, labels, plac
   // Overlay labels sit just above the credit. Others are centred in the space below the map.
   let y = overlay ? labelBottom - 40 - blockHeight : labelTop + (available - blockHeight) / 2;
 
+  // Kiesel sits on the bottom edge of the map, or above the labels when they are on the map.
+  const kiesel = labels.showKiesel
+    ? {
+        x: overlay ? centerX - KIESEL_WIDTH / 2 : map.x + map.width - KIESEL_MARGIN.right - KIESEL_WIDTH,
+        y: (overlay ? y - KIESEL_MARGIN.bottom : labelTop) - KIESEL_HEIGHT,
+        width: KIESEL_WIDTH,
+        height: KIESEL_HEIGHT,
+        color: defaultColor,
+        faceColor: overlay ? KIESEL_INK : theme.ui.background,
+      }
+    : null;
+
   const texts: PosterText[] = lines.map((line) => {
     const size = line.size * fit;
     const lineHeight = size * LINE_HEIGHT;
@@ -128,7 +148,7 @@ export function computePoster({ resolution, layout, padding, theme, labels, plac
     fontId: null, fallback: 'sans-serif',
   });
 
-  const gradientHeight = Math.min(map.height, Math.max(map.height * 0.3, blockHeight + 300));
+  const gradientHeight = Math.min(map.height, Math.max(map.height * 0.3, blockHeight + 300 + (kiesel ? kiesel.height : 0)));
   return {
     width,
     height,
@@ -137,5 +157,6 @@ export function computePoster({ resolution, layout, padding, theme, labels, plac
     border: borderWidth > 0 ? { rect: { x: 0, y: 0, width, height }, width: borderWidth, color: titleColor } : null,
     gradient: overlay ? { ...map, y: map.y + map.height - gradientHeight, height: gradientHeight } : null,
     texts,
+    kiesel,
   };
 }

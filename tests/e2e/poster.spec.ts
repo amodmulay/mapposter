@@ -9,6 +9,7 @@ const marker = (page: Page) => page.locator('.maplibregl-marker');
 async function openApp(page: Page) {
   await page.goto('/');
   await expect(marker(page)).toBeVisible();
+  await expect(page.getByText('Loading the map…')).toHaveCount(0);
   await page.waitForTimeout(1500);
 }
 
@@ -64,12 +65,15 @@ for (const { size, width, height, layout, theme, font } of [
     await page.getByRole('button', { name: layout }).click();
     await page.getByRole('button', { name: theme, exact: true }).click();
     await page.getByRole('button', { name: font, exact: true }).click();
+    await page.getByLabel('Show Kiesel on the poster').check();
+    await expect(preview(page)).toHaveAccessibleName(/Kiesel the pebble$/);
     await page.waitForTimeout(2000);
 
     const shown = await poster(page).screenshot({ path: test.info().outputPath('preview.png') });
     const { name, data } = await exportFile(page, 'png');
     await writeFile(test.info().outputPath('export.png'), data);
     expect(name).toBe('map-poster-berlin.png');
+    await expect(page.getByText('Your poster is ready.')).toBeVisible();
     expect([data.readUInt32BE(16), data.readUInt32BE(20)]).toEqual([width, height]);
     // Smoothing along edges accounts for up to 5%. A different map area changes about half the squares.
     expect(await difference(page, shown, data)).toBeLessThan(0.07);

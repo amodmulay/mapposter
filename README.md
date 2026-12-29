@@ -32,6 +32,7 @@ The first browser test run needs `npx playwright install chromium`.
 - `src/lib/poster/layout.ts` works out where everything goes, on a poster 2400 units wide.
 - `src/lib/poster/draw.ts` draws the frame and labels. The preview and the export both use it, so they match.
 - `src/lib/poster/export.ts` renders the map at print resolution and saves the file.
+- `src/lib/kiesel.ts` holds the shapes of Kiesel, the mascot, from [kiesel-mascot](https://github.com/amodmulay/kiesel-mascot). The app and the poster both draw from it. The icons in `src/app` use the small version, which has larger eyes and no mouth.
 - `src/lib/mapStyle.ts` turns a theme from `src/data/themes.json` into a MapLibre style.
 - `src/app/api/geocode` is the search route. It caches results and sends at most one request per second to Nominatim from each server instance.
 
