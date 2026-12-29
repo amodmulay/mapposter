@@ -48,8 +48,9 @@ often each moment that could carry an ad occurs. It has date, country and device
 - `src/lib/analytics.ts` sends events, `src/app/api/events` checks them and passes them to Supabase. Only the production
   deployment on Vercel saves anything.
 - `supabase/migrations` holds the database part. The Supabase project is shared with other apps, so apply the file with
-  the SQL editor, not with `supabase db push`. It needs that project's `public._require_admin()` function and
-  `public.admins` table, which decide who can open the dashboard.
+  the SQL editor, not with `supabase db push`. It needs that project's `public._require_admin()` function,
+  which decides who can open the dashboard (accounts listed in `public.tanken_admins`). It is already applied to the
+  `tanken` project.
 - Visits are counted without cookies or identifiers. Returning visitors are only counted if the visitor agrees. Search
   text, addresses, coordinates and poster titles are never sent. If you collect more, update `/privacy` first.
 - Events are deleted after 13 months. `mapposter.limits()` caps how many are saved, to protect the shared database.

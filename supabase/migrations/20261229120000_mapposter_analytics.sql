@@ -3,7 +3,7 @@
 -- The Supabase project is shared with other apps, so everything lives in its own schema, which
 -- the API does not expose. The only ways in are the two public functions at the end:
 --   mapposter_track  adds one event (called by the app's /api/events route)
---   mapposter_stats  returns the dashboard's figures, for accounts in public.admins only
+--   mapposter_stats  returns the dashboard's figures, for that project's admins only
 -- It relies on public._require_admin(), which already exists in that project.
 --
 -- To undo: drop schema mapposter cascade; drop the two public functions;
