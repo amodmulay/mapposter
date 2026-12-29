@@ -2,8 +2,8 @@
 
 import { Loader2, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import Kiesel from '@/components/Kiesel';
 import { MAX_QUERY_LENGTH, MIN_QUERY_LENGTH, searchPlaces, type Place } from '@/lib/geocoding';
+import Kiesel from './Kiesel';
 
 interface SearchBarProps {
   onSelect: (place: Place) => void;
