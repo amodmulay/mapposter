@@ -6,6 +6,8 @@ import PosterPreview from '@/components/PosterPreview';
 import StatisticsChoice from '@/components/StatisticsChoice';
 import SearchBar from '@/components/SearchBar';
 import Sidebar, { type PosterSettings } from '@/components/Sidebar';
+import Intro from '@/components/Intro';
+import SponsorSlot from '@/components/SponsorSlot';
 import layouts from '@/data/layouts.json';
 import themes from '@/data/themes.json';
 import { startVisit, track, trackDesign } from '@/lib/analytics';
@@ -31,6 +33,7 @@ const START_SETTINGS: PosterSettings = {
     subtitle: 'GERMANY',
     showCoordinates: true,
     showPin: true,
+    showKiesel: false,
     titleColor: null,
     subtitleColor: null,
     coordsColor: null,
@@ -108,6 +111,7 @@ export default function Home() {
 
   return (
     <div className="flex h-dvh flex-col-reverse overflow-hidden md:flex-row">
+      <Intro />
       <Sidebar
         settings={settings}
         onChange={(changes) => {
@@ -131,6 +135,7 @@ export default function Home() {
           initialZoom={START_ZOOM}
           onMapReady={handleMapReady}
         />
+        <SponsorSlot placement="preview" className="mx-auto hidden w-full max-w-md bg-white text-slate-700 md:block" />
         <p className="text-center text-xs text-slate-500">
           <a className="underline" href="https://openfreemap.org">OpenFreeMap</a>{' '}
           <a className="underline" href="https://www.openmaptiles.org/">© OpenMapTiles</a>{' '}

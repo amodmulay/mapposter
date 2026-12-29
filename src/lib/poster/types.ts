@@ -22,6 +22,7 @@ export interface PosterLabels {
   subtitle: string;
   showCoordinates: boolean;
   showPin: boolean;
+  showKiesel: boolean;
   titleColor: string | null;
   subtitleColor: string | null;
   coordsColor: string | null;

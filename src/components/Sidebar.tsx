@@ -8,7 +8,10 @@ import { PADDINGS, RESOLUTIONS } from '@/lib/poster/options';
 import type {
   ExportFormat, PaddingId, PinIcon, PosterLabels, PosterLayout, Resolution,
 } from '@/lib/poster/types';
+import Kiesel from './Kiesel';
+import SponsorSlot from './SponsorSlot';
 import ExportSection from './sidebar/ExportSection';
+import KieselSection from './sidebar/KieselSection';
 import LabelSection from './sidebar/LabelSection';
 import PinSection from './sidebar/PinSection';
 import { ChoiceButton, OptionCard, Section } from './sidebar/controls';
@@ -39,9 +42,7 @@ export default function Sidebar({ settings, onChange, onLabelsChange, onMovePlac
     >
       <div className="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto p-4 md:p-6">
         <header className="hidden items-center gap-3 md:flex">
-          <span aria-hidden className="flex size-10 items-center justify-center rounded bg-black text-white">
-            <LayoutTemplate className="size-5" />
-          </span>
+          <Kiesel className="w-12" />
           <h1 className="text-lg font-bold tracking-tight">MapPoster</h1>
         </header>
 
@@ -111,6 +112,8 @@ export default function Sidebar({ settings, onChange, onLabelsChange, onMovePlac
           </div>
         </Section>
 
+        <SponsorSlot placement="editor" className="block text-slate-700" />
+
         <LabelSection labels={settings.labels} onChange={onLabelsChange} />
 
         <PinSection
@@ -121,6 +124,11 @@ export default function Sidebar({ settings, onChange, onLabelsChange, onMovePlac
           color={settings.pinColor}
           onColorChange={(pinColor) => onChange({ pinColor })}
           onMoveToCenter={onMovePlaceToCenter}
+        />
+
+        <KieselSection
+          visible={settings.labels.showKiesel}
+          onVisibleChange={(showKiesel) => onLabelsChange({ showKiesel })}
         />
       </div>
       <ExportSection onExport={onExport} />

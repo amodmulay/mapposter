@@ -1,3 +1,4 @@
+import { KIESEL_BODY, KIESEL_BODY_BOX, KIESEL_FACES } from '@/lib/kiesel';
 import { canvasFont } from './fonts';
 import type { PosterSpec, PosterText } from './layout';
 
@@ -26,8 +27,29 @@ function drawText(ctx: CanvasRenderingContext2D, text: PosterText) {
   }
 }
 
+function drawKiesel(ctx: CanvasRenderingContext2D, kiesel: NonNullable<PosterSpec['kiesel']>) {
+  const scale = kiesel.width / (KIESEL_BODY_BOX.right - KIESEL_BODY_BOX.left);
+  ctx.save();
+  ctx.translate(kiesel.x - KIESEL_BODY_BOX.left * scale, kiesel.y - KIESEL_BODY_BOX.top * scale);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = kiesel.color;
+  ctx.fill(new Path2D(KIESEL_BODY));
+  ctx.fillStyle = kiesel.faceColor;
+  ctx.strokeStyle = kiesel.faceColor;
+  ctx.lineCap = 'round';
+  for (const { path, lineWidth } of KIESEL_FACES.content) {
+    if (lineWidth) {
+      ctx.lineWidth = lineWidth;
+      ctx.stroke(new Path2D(path));
+    } else {
+      ctx.fill(new Path2D(path));
+    }
+  }
+  ctx.restore();
+}
+
 /**
- * Draws everything except the map: background, border, overlay gradient and labels.
+ * Draws everything except the map: background, border, overlay gradient, mascot and labels.
  * The preview and the export both use this. The map area is left transparent.
  */
 export function drawPosterFrame(ctx: CanvasRenderingContext2D, spec: PosterSpec) {
@@ -52,6 +74,7 @@ export function drawPosterFrame(ctx: CanvasRenderingContext2D, spec: PosterSpec)
     ctx.fillStyle = gradient;
     ctx.fillRect(x, y, width, height);
   }
+  if (spec.kiesel) drawKiesel(ctx, spec.kiesel);
   spec.texts.forEach((text) => drawText(ctx, text));
   ctx.restore();
 }
