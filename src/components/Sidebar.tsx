@@ -9,6 +9,7 @@ import type {
   ExportFormat, PaddingId, PinIcon, PosterLabels, PosterLayout, Resolution,
 } from '@/lib/poster/types';
 import Kiesel from './Kiesel';
+import SponsorSlot from './SponsorSlot';
 import ExportSection from './sidebar/ExportSection';
 import KieselSection from './sidebar/KieselSection';
 import LabelSection from './sidebar/LabelSection';
@@ -110,6 +111,8 @@ export default function Sidebar({ settings, onChange, onLabelsChange, onMovePlac
             ))}
           </div>
         </Section>
+
+        <SponsorSlot placement="editor" className="block text-slate-700" />
 
         <LabelSection labels={settings.labels} onChange={onLabelsChange} />
 

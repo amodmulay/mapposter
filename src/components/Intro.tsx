@@ -51,7 +51,7 @@ export default function Intro() {
       </div>
       <div className="flex flex-col items-center gap-4">
         <p id="intro-name" className="text-3xl font-bold tracking-tight">MapPoster</p>
-        <SponsorSlot sponsor={null} />
+        <SponsorSlot placement="intro" />
       </div>
     </dialog>
   );

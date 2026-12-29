@@ -1,6 +1,7 @@
 import { Download, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import Kiesel from '@/components/Kiesel';
+import SponsorSlot from '@/components/SponsorSlot';
 import type { ExportFormat } from '@/lib/poster/types';
 import { ChoiceButton } from './controls';
 
@@ -45,6 +46,7 @@ export default function ExportSection({ onExport }: { onExport: (format: ExportF
           </p>
         )}
       </div>
+      {done && <SponsorSlot placement="download" className="block text-slate-700" />}
       <button
         type="button"
         onClick={handleExport}

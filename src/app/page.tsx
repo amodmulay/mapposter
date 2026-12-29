@@ -6,6 +6,7 @@ import PosterPreview from '@/components/PosterPreview';
 import SearchBar from '@/components/SearchBar';
 import Sidebar, { type PosterSettings } from '@/components/Sidebar';
 import Intro from '@/components/Intro';
+import SponsorSlot from '@/components/SponsorSlot';
 import layouts from '@/data/layouts.json';
 import themes from '@/data/themes.json';
 import { placeLabels, type Place } from '@/lib/geocoding';
@@ -110,6 +111,7 @@ export default function Home() {
           initialZoom={START_ZOOM}
           onMapReady={handleMapReady}
         />
+        <SponsorSlot placement="preview" className="mx-auto hidden w-full max-w-md bg-white text-slate-700 md:block" />
         <p className="text-center text-xs text-slate-500">
           <a className="underline" href="https://openfreemap.org">OpenFreeMap</a>{' '}
           <a className="underline" href="https://www.openmaptiles.org/">© OpenMapTiles</a>{' '}
