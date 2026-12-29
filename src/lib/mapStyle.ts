@@ -1,4 +1,4 @@
-import { MapOptions } from 'maplibre-gl';
+import type { ExpressionSpecification, FilterSpecification, StyleSpecification } from 'maplibre-gl';
 
 export interface Theme {
   id: string;
@@ -22,66 +22,52 @@ export interface Theme {
   };
 }
 
-export const buildMapStyle = (theme: Theme) => {
-  // Using OpenFreeMap's base URL for vector tiles
-  const style: any = {
-    "version": 8,
-    "sources": {
-      "openmaptiles": {
-        "type": "vector",
-        "url": "https://tiles.openfreemap.org/planet"
-      }
+const SOURCE = 'openmaptiles';
+
+function lineWidth(at8: number, at12: number, at16: number): ExpressionSpecification {
+  return ['interpolate', ['linear'], ['zoom'], 8, at8, 12, at12, 16, at16];
+}
+
+function roads(...classes: string[]): FilterSpecification {
+  return ['all', ['==', ['geometry-type'], 'LineString'], ['in', ['get', 'class'], ['literal', classes]]];
+}
+
+/** Line widths are in poster units, see POSTER_WIDTH. */
+export function buildMapStyle(theme: Theme): StyleSpecification {
+  const { map } = theme;
+  const line = { source: SOURCE, type: 'line' as const, layout: { 'line-cap': 'round' as const, 'line-join': 'round' as const } };
+  const fill = { source: SOURCE, type: 'fill' as const };
+  const road = { ...line, 'source-layer': 'transportation' };
+  return {
+    version: 8,
+    sources: {
+      [SOURCE]: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
     },
-    "layers": [
+    layers: [
+      { id: 'background', type: 'background', paint: { 'background-color': map.land } },
+      { ...fill, id: 'park', 'source-layer': 'park', paint: { 'fill-color': map.parks } },
+      { ...fill, id: 'water', 'source-layer': 'water', paint: { 'fill-color': map.water } },
       {
-        "id": "background",
-        "type": "background",
-        "paint": { "background-color": theme.map.land }
+        ...line, id: 'waterway', 'source-layer': 'waterway',
+        paint: { 'line-color': map.waterway, 'line-width': lineWidth(1, 3, 10) },
+      },
+      { ...fill, id: 'building', 'source-layer': 'building', paint: { 'fill-color': map.buildings } },
+      {
+        ...road, id: 'roads-path', filter: roads('path'), minzoom: 13,
+        paint: { 'line-color': map.roads.path, 'line-width': lineWidth(0.5, 0.5, 2) },
       },
       {
-        "id": "water",
-        "type": "fill",
-        "source": "openmaptiles",
-        "source-layer": "water",
-        "paint": { "fill-color": theme.map.water }
+        ...road, id: 'roads-minor', filter: roads('minor', 'service', 'track'),
+        paint: { 'line-color': map.roads.minor, 'line-width': lineWidth(0.5, 1, 4) },
       },
       {
-        "id": "park",
-        "type": "fill",
-        "source": "openmaptiles",
-        "source-layer": "park",
-        "paint": { "fill-color": theme.map.parks }
+        ...road, id: 'roads-major', filter: roads('primary', 'secondary', 'tertiary'),
+        paint: { 'line-color': map.roads.major, 'line-width': lineWidth(1, 2, 8) },
       },
       {
-        "id": "building",
-        "type": "fill",
-        "source": "openmaptiles",
-        "source-layer": "building",
-        "paint": { "fill-color": theme.map.buildings }
+        ...road, id: 'roads-highway', filter: roads('motorway', 'trunk'),
+        paint: { 'line-color': map.roads.major, 'line-width': lineWidth(2, 4, 13) },
       },
-      {
-        "id": "roads-minor",
-        "type": "line",
-        "source": "openmaptiles",
-        "source-layer": "transportation",
-        "filter": ["all", ["==", "$type", "LineString"], ["in", "class", "minor", "service", "track"]],
-        "paint": {
-          "line-color": theme.map.roads.minor,
-          "line-width": ["interpolate", ["linear"], ["zoom"], 12, 0.5, 16, 2]
-        }
-      },
-      {
-        "id": "roads-major",
-        "type": "line",
-        "source": "openmaptiles",
-        "source-layer": "transportation",
-        "filter": ["all", ["==", "$type", "LineString"], ["in", "class", "primary", "secondary", "tertiary"]],
-        "paint": {
-          "line-color": theme.map.roads.major,
-          "line-width": ["interpolate", ["linear"], ["zoom"], 12, 1, 16, 4]
-        }
-      }
-    ]
+    ],
   };
-  return style;
-};
+}

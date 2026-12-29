@@ -1,119 +1,140 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Search, Loader2 } from 'lucide-react';
-import { searchAddress, GeocodingResult } from '@/lib/geocoding';
-import { useDebounce } from '@/lib/hooks/useDebounce';
+import { Loader2, Search } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { MAX_QUERY_LENGTH, MIN_QUERY_LENGTH, searchPlaces, type Place } from '@/lib/geocoding';
 
 interface SearchBarProps {
-  onSelect: (result: GeocodingResult) => void;
+  onSelect: (place: Place) => void;
 }
 
+/** Searches on Enter only, because Nominatim does not allow search as you type. */
 export default function SearchBar({ onSelect }: SearchBarProps) {
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<GeocodingResult[]>([]);
+  const [results, setResults] = useState<Place[]>([]);
+  const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
-  
-  const debouncedQuery = useDebounce(query, 400);
+  const requestRef = useRef<AbortController | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    const performSearch = async () => {
-      if (debouncedQuery.length < 3) {
-        setResults([]);
-        return;
-      }
+  useEffect(() => () => requestRef.current?.abort(), []);
 
-      setLoading(true);
-      const data = await searchAddress(debouncedQuery);
-      setResults(data);
-      setLoading(false);
-      setIsOpen(true);
-    };
+  const reset = () => {
+    requestRef.current?.abort();
+    setResults([]);
+    setMessage('');
+    setLoading(false);
+  };
 
-    performSearch();
-  }, [debouncedQuery]);
+  const search = async () => {
+    const text = query.trim();
+    reset();
+    if (text.length < MIN_QUERY_LENGTH) {
+      setMessage(`Type at least ${MIN_QUERY_LENGTH} characters.`);
+      return;
+    }
+    const request = new AbortController();
+    requestRef.current = request;
+    setLoading(true);
+    try {
+      const places = await searchPlaces(text, request.signal);
+      if (request.signal.aborted) return;
+      setResults(places);
+      setMessage(places.length ? '' : `No places found for “${text}”.`);
+    } catch (error) {
+      if (request.signal.aborted) return;
+      setMessage(error instanceof Error ? error.message : 'Search failed.');
+    }
+    setLoading(false);
+  };
+
+  const moveFocus = (event: React.KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      reset();
+      inputRef.current?.focus();
+      return;
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const buttons = [...(formRef.current?.querySelectorAll<HTMLButtonElement>('[data-result]') ?? [])];
+    if (!buttons.length) return;
+    event.preventDefault();
+    const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const next = index + (event.key === 'ArrowDown' ? 1 : -1);
+    if (next < 0) inputRef.current?.focus();
+    else buttons[Math.min(next, buttons.length - 1)].focus();
+  };
 
   return (
-    <div style={{ position: 'relative', width: '100%', maxWidth: '28rem' }}>
-      <div style={{ position: 'relative' }}>
+    <form
+      ref={formRef}
+      role="search"
+      className="relative z-10 mx-auto w-full max-w-md"
+      onSubmit={(event) => {
+        event.preventDefault();
+        search();
+      }}
+      onKeyDown={moveFocus}
+      onBlur={(event) => {
+        if (event.currentTarget.contains(event.relatedTarget)) return;
+        setResults([]);
+        setMessage('');
+      }}
+    >
+      <div className="flex rounded border border-gray-200 bg-white shadow-sm">
         <input
-          type="text"
+          ref={inputRef}
+          type="search"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="SEARCH FOR A LOCATION..."
-          style={{
-            width: '100%',
-            paddingLeft: '2.5rem',
-            paddingRight: '1rem',
-            paddingTop: '0.8rem',
-            paddingBottom: '0.8rem',
-            backgroundColor: '#ffffff',
-            borderRadius: '2px',
-            color: '#000000',
-            border: '1px solid #eeeeee',
-            outline: 'none',
-            fontSize: '11px',
-            letterSpacing: '0.15em',
-            boxShadow: '0 10px 30px rgba(0,0,0,0.05)'
+          maxLength={MAX_QUERY_LENGTH}
+          onChange={(event) => {
+            reset();
+            setQuery(event.target.value);
           }}
+          placeholder="Search for a place, then press Enter"
+          aria-label="Search for a place"
+          className="min-w-0 flex-1 rounded-l px-4 py-3 text-base md:text-sm"
         />
-        <div style={{ position: 'absolute', left: '0.8rem', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }}>
-          {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-        </div>
+        <button type="submit" aria-label="Search" className="rounded-r px-4 text-slate-600 hover:text-black">
+          {loading ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
+        </button>
       </div>
 
-      {isOpen && results.length > 0 && (
-        <div 
-          style={{ 
-            position: 'absolute', 
-            top: '100%', 
-            marginTop: '1px', 
-            width: '100%', 
-            backgroundColor: '#ffffff', 
-            borderRadius: '0', 
-            overflow: 'hidden', 
-            boxShadow: '0 20px 40px rgba(0, 0, 0, 0.1)',
-            zIndex: 50,
-            border: '1px solid #eeeeee'
-          }}
+      <div role="status" className="sr-only">
+        {loading ? 'Searching' : results.length ? `${results.length} places found` : ''}
+      </div>
+      {(results.length > 0 || message) && (
+        <div
+          className="absolute top-full mt-1 w-full overflow-hidden rounded border border-gray-200 bg-white text-sm shadow-xl"
+          // Safari does not focus clicked buttons, so the blur would close the list before the click.
+          onMouseDown={(event) => event.preventDefault()}
         >
-          {results.map((res) => (
-            <button
-              key={res.place_id}
-              onClick={() => {
-                onSelect(res);
-                setQuery(''); // Clear on select or keep? Let's clear search and let labels show it
-                setIsOpen(false);
-              }}
-              style={{
-                width: '100%',
-                textAlign: 'left',
-                padding: '0.8rem 1rem',
-                backgroundColor: 'transparent',
-                border: 'none',
-                borderBottom: '1px solid #f9f9f9',
-                color: '#4b5563',
-                fontSize: '11px',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em'
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#f9fafb';
-                e.currentTarget.style.color = '#000000';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = 'transparent';
-                e.currentTarget.style.color = '#4b5563';
-              }}
-            >
-              {res.display_name}
-            </button>
-          ))}
+          {message && <p role="alert" className="px-4 py-3 text-slate-600">{message}</p>}
+          {results.length > 0 && (
+            <ul aria-label="Search results">
+              {results.map((place) => (
+                <li key={place.id}>
+                  <button
+                    type="button"
+                    data-result
+                    className="w-full px-4 py-3 text-left text-slate-700 hover:bg-gray-50 focus:bg-gray-50"
+                    onClick={() => {
+                      onSelect(place);
+                      setQuery('');
+                      reset();
+                    }}
+                  >
+                    {place.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="border-t border-gray-100 px-4 py-2 text-xs text-slate-500">
+            Search by Nominatim, © OpenStreetMap contributors
+          </p>
         </div>
       )}
-    </div>
+    </form>
   );
 }

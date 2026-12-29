@@ -19,8 +19,8 @@ Users can search for a location, style the map and labels, preview the result at
 
 ### 4.1 Location Search
 - User can type a location query in a search box.
-- Search should begin only after minimum 3 characters.
-- Search input should be debounced.
+- Search runs on Enter or the search button, never as the user types (Nominatim policy).
+- Search needs at least 2 characters.
 - User can select a result to center the map.
 - On selection, title/subtitle should auto-populate from selected place name.
 
@@ -52,9 +52,10 @@ Users can search for a location, style the map and labels, preview the result at
 
 ### 4.6 Export
 - User can trigger poster export.
-- Export formats presented in UI: PNG, JPEG, PDF, SVG.
+- Export formats presented in UI: PNG, JPEG, PDF.
 - Exported file must include map, frame/padding, labels, and optional pin.
-- Exported output must use selected resolution dimensions.
+- Exported output must use selected resolution dimensions, and PDF pages the physical paper size.
+- Exported file must show the OpenFreeMap, OpenMapTiles and OpenStreetMap credit.
 
 ## 5. Data Requirements
 - Theme definitions loaded from JSON.
@@ -66,7 +67,7 @@ Users can search for a location, style the map and labels, preview the result at
 
 ### 6.1 Performance
 - UI interactions should remain responsive during map manipulation.
-- Search requests should be throttled/debounced.
+- Search requests are cached and limited to one per second on the server.
 - Export should complete within practical time for high-resolution posters.
 
 ### 6.2 Reliability
@@ -85,7 +86,7 @@ Users can search for a location, style the map and labels, preview the result at
 ## 7. Constraints
 - Frontend stack: Next.js App Router + React + TypeScript.
 - Map rendering: MapLibre GL.
-- Search provider: Nominatim endpoint.
+- Search provider: Nominatim, through /api/geocode.
 - Export pipeline: Canvas + jsPDF.
 
 ## 8. Out of Scope (Current)
@@ -94,11 +95,8 @@ Users can search for a location, style the map and labels, preview the result at
 - E-commerce checkout flow.
 - Collaboration or shared editing.
 
-## 9. Known Gaps Discovered During Reverse Engineering
-- SVG is exposed in UI/types but export handling is not implemented.
-- Coordinate visibility toggle is respected in preview but not in export.
-- Geocoding request currently runs client-side with restricted header usage.
-- Type-safety and lint debt exists in multiple files.
+## 9. Known Gaps
+See the open items in IMPROVEMENTS.md.
 
 ## 10. Acceptance Criteria (Baseline)
 - User can search and select a place.
