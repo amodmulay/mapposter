@@ -2,6 +2,10 @@ import type { NextConfig } from 'next';
 
 const isDev = process.env.NODE_ENV === 'development';
 
+// The dashboard at /admin signs in to Supabase from the browser.
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseOrigin = supabaseUrl ? ` ${new URL(supabaseUrl).origin}` : '';
+
 const contentSecurityPolicy = [
   "default-src 'self'",
   // Next.js adds inline scripts to static pages. React needs eval in development only.
@@ -9,7 +13,7 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  "connect-src 'self' https://tiles.openfreemap.org",
+  `connect-src 'self' https://tiles.openfreemap.org${supabaseOrigin}`,
   // MapLibre starts its worker from a blob.
   "worker-src 'self' blob:",
   "object-src 'none'",

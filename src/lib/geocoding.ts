@@ -1,8 +1,15 @@
+/** City or region, and ISO country code. */
+export interface Area {
+  name: string | null;
+  country: string | null;
+}
+
 export interface Place {
   id: number;
   name: string;
   lat: number;
   lng: number;
+  area?: Area;
 }
 
 export const MIN_QUERY_LENGTH = 2;
