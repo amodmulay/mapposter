@@ -35,11 +35,11 @@ export default function Intro() {
       onClose={() => setOpen(false)}
       className="fixed inset-0 z-50 m-0 flex h-dvh max-h-none w-screen max-w-none flex-col items-center overflow-y-auto bg-[#edebe6] p-6 text-[#1c1c1a] outline-none"
     >
-      <div className="flex flex-1 flex-col items-center justify-center gap-8">
+      <div className="my-auto flex shrink-0 flex-col items-center gap-8 [@media(max-height:35rem)]:flex-row">
         <p id="intro-text" className="max-w-sm rounded-3xl bg-white px-6 py-4 text-center text-lg text-balance">
           Hi, I’m Kiesel! Pick any place in the world and turn its map into a poster you can print.
         </p>
-        <div className="flex flex-col items-center">
+        <div className="mt-10 flex shrink-0 flex-col items-center">
           <Kiesel mood="happy" faceColor="#edebe6" className="w-44 origin-bottom motion-safe:animate-[kiesel-bounce_1.1s_infinite]" />
           <span aria-hidden className="h-2 w-28 rounded-full bg-black/15 motion-safe:animate-[kiesel-shadow_1.1s_infinite]" />
         </div>
@@ -51,7 +51,7 @@ export default function Intro() {
           Start
         </button>
       </div>
-      <div className="flex flex-col items-center gap-4 pt-6">
+      <div className="flex flex-col items-center gap-4">
         <p id="intro-name" className="text-3xl font-bold tracking-tight">MapPoster</p>
         <SponsorSlot sponsor={null} />
       </div>
