@@ -165,6 +165,7 @@ test('security headers allow everything the app needs', async ({ page }) => {
   const response = await page.goto('/');
   expect(response!.headers()['content-security-policy']).toContain("frame-ancestors 'none'");
   expect(response!.headers()['x-content-type-options']).toBe('nosniff');
+  await page.getByRole('button', { name: 'Start' }).click();
   await expect(marker(page)).toBeVisible();
   await exportFile(page, 'pdf');
   expect(blocked).toEqual([]);
@@ -172,21 +173,23 @@ test('security headers allow everything the app needs', async ({ page }) => {
   expect((await page.request.get('/_next/image?url=%2Ffavicon.ico&w=64&q=75')).status()).toBe(404);
 });
 
-test('the opening screen introduces the app, then closes on Escape or by itself', async ({ page }) => {
+test('the opening screen introduces the app and stays until Start is pressed', async ({ page }) => {
   await mockNetwork(page);
   const intro = page.getByRole('dialog', { name: 'MapPoster' });
   await page.goto('/');
   await expect(intro).toContainText('turn its map into a poster');
   await expect(intro.locator('[data-kiesel]')).not.toHaveCSS('animation-name', 'none');
-  await expect(intro).toHaveCount(0, { timeout: 8000 });
-  await expect(page.getByRole('searchbox')).toBeVisible();
+  await expect(page.locator('dialog:modal')).toBeVisible();
+  for (let press = 0; press < 3; press++) await page.keyboard.press('Escape');
+  await page.mouse.click(5, 5);
+  await page.waitForTimeout(6000);
+  await expect(page.locator('dialog:modal')).toBeVisible();
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.reload();
   await expect(intro.locator('[data-kiesel]')).toHaveCSS('animation-name', 'none');
-  await expect(page.locator('dialog:modal')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(intro).toHaveCount(0, { timeout: 1000 });
+  await intro.getByRole('button', { name: 'Start' }).click();
+  await expect(intro).toHaveCount(0);
+  await expect(page.getByRole('searchbox')).toBeVisible();
 });
 
 test('fits a phone screen', async ({ page }) => {

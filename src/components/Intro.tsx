@@ -4,9 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Kiesel from './Kiesel';
 import SponsorSlot from './SponsorSlot';
 
-const SHOWN_MS = 5000;
-
-/** The opening screen. The app loads behind it. It closes by itself, on Start, or on Escape. */
+/** The opening screen. The app loads behind it. It stays until the visitor presses Start. */
 export default function Intro() {
   const [open, setOpen] = useState(true);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -20,8 +18,6 @@ export default function Intro() {
       dialog.showModal();
       dialog.focus();
     }
-    const timer = setTimeout(() => setOpen(false), SHOWN_MS);
-    return () => clearTimeout(timer);
   }, []);
 
   if (!open) return null;
@@ -32,7 +28,9 @@ export default function Intro() {
       tabIndex={-1}
       aria-labelledby="intro-name"
       aria-describedby="intro-text"
-      onClose={() => setOpen(false)}
+      onCancel={(event) => event.preventDefault()}
+      // Browsers let a repeated Escape through even so.
+      onClose={() => dialogRef.current?.showModal()}
       className="fixed inset-0 z-50 m-0 flex h-dvh max-h-none w-screen max-w-none flex-col items-center overflow-y-auto bg-[#edebe6] p-6 text-[#1c1c1a] outline-none"
     >
       <div className="my-auto flex shrink-0 flex-col items-center gap-8 [@media(max-height:35rem)]:flex-row">
