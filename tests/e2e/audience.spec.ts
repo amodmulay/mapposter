@@ -17,6 +17,9 @@ async function recordEvents(page: Page) {
 
 async function openApp(page: Page, path = '/') {
   await page.goto(path);
+  // The opening screen, if this version of the app has one.
+  const start = page.getByRole('button', { name: 'Start', exact: true });
+  if (await start.isVisible()) await start.click();
   await expect(page.locator('.maplibregl-marker')).toBeVisible();
 }
 
