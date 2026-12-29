@@ -1,4 +1,5 @@
-import type { Place } from '@/lib/geocoding';
+import type { Area, Place } from '@/lib/geocoding';
+import { createLimiter, dropOldest } from './rateLimit';
 
 /*
  * Nominatim usage policy: at most one request per second for the whole app, no search as
@@ -16,32 +17,13 @@ const TIMEOUT_MS = 8000;
 const CACHE_MS = 24 * 60 * 60 * 1000;
 const CACHE_ENTRIES = 500;
 
-const CLIENT_WINDOW_MS = 60_000;
-const CLIENT_LIMIT = 20;
-const CLIENT_ENTRIES = 5000;
-
 export class BusyError extends Error {}
 
 const cache = new Map<string, { places: Place[]; expires: number }>();
-const clients = new Map<string, { count: number; resets: number }>();
 let nextSlot = 0;
 
-function dropOldest<T>(map: Map<string, T>, limit: number) {
-  while (map.size > limit) map.delete(map.keys().next().value!);
-}
-
 /** Returns false once a client has searched too often in the last minute. */
-export function allowClient(client: string, now = Date.now()): boolean {
-  const entry = clients.get(client);
-  if (!entry || entry.resets <= now) {
-    clients.delete(client);
-    clients.set(client, { count: 1, resets: now + CLIENT_WINDOW_MS });
-    dropOldest(clients, CLIENT_ENTRIES);
-    return true;
-  }
-  entry.count += 1;
-  return entry.count <= CLIENT_LIMIT;
-}
+export const allowClient = createLimiter({ limit: 20, windowMs: 60_000 });
 
 async function waitForSlot() {
   const now = Date.now();
@@ -51,16 +33,28 @@ async function waitForSlot() {
   if (slot > now) await new Promise((resolve) => setTimeout(resolve, slot - now));
 }
 
+/**
+ * The city, or failing that the wider region, for the audience statistics. Leaves villages out,
+ * because a poster of a small place could point to a home.
+ */
+function parseArea(address: unknown): Area | undefined {
+  if (typeof address !== 'object' || address === null) return undefined;
+  const parts = address as Record<string, unknown>;
+  const name = [parts.city, parts.town, parts.municipality, parts.county, parts.state].find((part) => typeof part === 'string');
+  const country = typeof parts.country_code === 'string' ? parts.country_code.toUpperCase() : null;
+  return { name: (name as string | undefined) ?? null, country };
+}
+
 /** Keeps only the fields the app uses, and drops anything malformed. */
 export function parsePlaces(data: unknown): Place[] {
   if (!Array.isArray(data)) throw new Error('Unexpected reply from Nominatim.');
   return data.flatMap((item): Place[] => {
     if (typeof item !== 'object' || item === null) return [];
-    const { place_id: id, display_name: name, lat: rawLat, lon: rawLng } = item as Record<string, unknown>;
+    const { place_id: id, display_name: name, lat: rawLat, lon: rawLng, address } = item as Record<string, unknown>;
     const lat = parseFloat(String(rawLat));
     const lng = parseFloat(String(rawLng));
     const valid = typeof id === 'number' && typeof name === 'string' && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
-    return valid ? [{ id, name, lat, lng }] : [];
+    return valid ? [{ id, name, lat, lng, area: parseArea(address) }] : [];
   });
 }
 
@@ -70,7 +64,7 @@ export async function findPlaces(query: string): Promise<Place[]> {
   if (cached && cached.expires > Date.now()) return cached.places;
 
   await waitForSlot();
-  const params = new URLSearchParams({ q: query, format: 'jsonv2', limit: '5' });
+  const params = new URLSearchParams({ q: query, format: 'jsonv2', limit: '5', addressdetails: '1' });
   const response = await fetch(`${NOMINATIM_URL}?${params}`, {
     headers: {
       'Accept-Language': 'en',

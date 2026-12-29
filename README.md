@@ -17,7 +17,8 @@ Open http://localhost:3000.
 | --- | --- |
 | `npm run lint` / `npm run typecheck` | Static checks |
 | `npm test` | Unit tests |
-| `npm run build && npm run test:e2e` | Browser tests against the production build. Map tiles and search are mocked |
+| `npm run build && npm run test:e2e` | Browser tests against the production build. Map tiles, search and Supabase are mocked. Set `NEXT_PUBLIC_SUPABASE_URL=https://supabase.test` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=test` for both |
+| `supabase/tests/run.sh` | Database tests on a throwaway local PostgreSQL |
 
 The first browser test run needs `npx playwright install chromium`.
 
@@ -26,6 +27,8 @@ The first browser test run needs `npx playwright install chromium`.
 | Variable | Purpose |
 | --- | --- |
 | `NOMINATIM_USER_AGENT` | Identifies your deployment to Nominatim. Set it to your app name and a contact address or URL. Defaults to `MapPoster/1.0` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project address, for the audience statistics and `/admin`. Read when building |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The project's publishable key. Never use a secret key here |
 
 ## How it works
 
@@ -36,6 +39,21 @@ The first browser test run needs `npx playwright install chromium`.
 - `src/app/api/geocode` is the search route. It caches results and sends at most one request per second to Nominatim from each server instance.
 
 If you add a new map, font or search host, allow it in the content security policy in `next.config.ts`.
+
+## Audience statistics
+
+`/admin` shows figures for selling advertising: visits, visitors, countries, devices, sources, popular places, and how
+often each moment that could carry an ad occurs. It has date, country and device filters and a CSV export.
+
+- `src/lib/analytics.ts` sends events, `src/app/api/events` checks them and passes them to Supabase. Only the production
+  deployment on Vercel saves anything.
+- `supabase/migrations` holds the database part. The Supabase project is shared with other apps, so apply the file with
+  the SQL editor, not with `supabase db push`. It needs that project's `public._require_admin()` function and
+  `public.admins` table, which decide who can open the dashboard.
+- Visits are counted without cookies or identifiers. Returning visitors are only counted if the visitor agrees. Search
+  text, addresses, coordinates and poster titles are never sent. If you collect more, update `/privacy` first.
+- Events are deleted after 13 months. `mapposter.limits()` caps how many are saved, to protect the shared database.
+- Signing in to `/admin` stops that browser's own visits from being counted.
 
 ## Map data
 

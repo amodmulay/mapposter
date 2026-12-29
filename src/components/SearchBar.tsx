@@ -2,6 +2,7 @@
 
 import { Loader2, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { track } from '@/lib/analytics';
 import { MAX_QUERY_LENGTH, MIN_QUERY_LENGTH, searchPlaces, type Place } from '@/lib/geocoding';
 
 interface SearchBarProps {
@@ -41,6 +42,7 @@ export default function SearchBar({ onSelect }: SearchBarProps) {
       const places = await searchPlaces(text, request.signal);
       if (request.signal.aborted) return;
       setResults(places);
+      track('search', { found: places.length > 0 });
       setMessage(places.length ? '' : `No places found for “${text}”.`);
     } catch (error) {
       if (request.signal.aborted) return;
