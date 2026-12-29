@@ -1,36 +1,26 @@
-export interface GeocodingResult {
-  place_id: number;
-  display_name: string;
-  lat: string;
-  lon: string;
+export interface Place {
+  id: number;
+  name: string;
+  lat: number;
+  lng: number;
 }
 
-const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
+export const MIN_QUERY_LENGTH = 2;
+export const MAX_QUERY_LENGTH = 200;
 
-export async function searchAddress(query: string): Promise<GeocodingResult[]> {
-  if (!query || query.length < 3) return [];
+/** Searches through this app's own API route, which follows the Nominatim usage policy. */
+export async function searchPlaces(query: string, signal?: AbortSignal): Promise<Place[]> {
+  const response = await fetch(`/api/geocode?${new URLSearchParams({ q: query })}`, { signal });
+  if (response.status === 429) throw new Error('Search is busy. Please try again in a few seconds.');
+  if (!response.ok) throw new Error('Search is not available right now. Please try again.');
+  return (await response.json()) as Place[];
+}
 
-  const params = new URLSearchParams({
-    q: query,
-    format: 'json',
-    addressdetails: '1',
-    limit: '5',
-  });
-
-  try {
-    const response = await fetch(`${NOMINATIM_URL}?${params.toString()}`, {
-      headers: {
-        'Accept-Language': 'en',
-        'User-Agent': 'MapPoster/1.0',
-      },
-    });
-
-    if (!response.ok) throw new Error('Geocoding request failed');
-
-    const data = await response.json();
-    return data as GeocodingResult[];
-  } catch (error) {
-    console.error('Geocoding error:', error);
-    return [];
-  }
+/** Splits "Berlin, Germany" style names into a poster title and subtitle. */
+export function placeLabels(name: string): { title: string; subtitle: string } {
+  const parts = name.split(',').map((part) => part.trim()).filter(Boolean);
+  return {
+    title: (parts[0] ?? '').toUpperCase(),
+    subtitle: parts.length > 1 ? parts[parts.length - 1].toUpperCase() : '',
+  };
 }

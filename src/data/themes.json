@@ -5,7 +5,7 @@
     "map": {
       "land": "#F3E1DA",
       "water": "#DFC0B5",
-      "waterway": "##DFC0B5",
+      "waterway": "#DFC0B5",
       "parks": "#EACFC6",
       "buildings": "#E39B89",
       "roads": {

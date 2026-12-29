@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MapPoster
 
-## Getting Started
+Design a map poster of any place and download it as a print-ready PNG, JPEG or PDF.
 
-First, run the development server:
+## Run it
+
+Needs Node.js 22 or later.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | What it does |
+| --- | --- |
+| `npm run lint` / `npm run typecheck` | Static checks |
+| `npm test` | Unit tests |
+| `npm run build && npm run test:e2e` | Browser tests against the production build. Map tiles and search are mocked |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The first browser test run needs `npx playwright install chromium`.
 
-## Learn More
+## Configuration
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Purpose |
+| --- | --- |
+| `NOMINATIM_USER_AGENT` | Identifies your deployment to Nominatim. Set it to your app name and a contact address or URL. Defaults to `MapPoster/1.0` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How it works
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `src/lib/poster/layout.ts` works out where everything goes, on a poster 2400 units wide.
+- `src/lib/poster/draw.ts` draws the frame and labels. The preview and the export both use it, so they match.
+- `src/lib/poster/export.ts` renders the map at print resolution and saves the file.
+- `src/lib/mapStyle.ts` turns a theme from `src/data/themes.json` into a MapLibre style.
+- `src/app/api/geocode` is the search route. It caches results and sends at most one request per second to Nominatim from each server instance.
 
-## Deploy on Vercel
+If you add a new map, font or search host, allow it in the content security policy in `next.config.ts`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Map data
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Maps use [OpenFreeMap](https://openfreemap.org) tiles, © [OpenMapTiles](https://www.openmaptiles.org/), with data from [OpenStreetMap](https://www.openstreetmap.org/copyright). Search uses [Nominatim](https://operations.osmfoundation.org/policies/nominatim/). Keep the credit line on exported posters, because the licences require it.

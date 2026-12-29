@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Anton, Playfair_Display, Montserrat, Oswald, Poppins } from "next/font/google";
+import { Geist, Anton, Playfair_Display, Montserrat, Oswald, Poppins } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
@@ -50,9 +45,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${anton.variable} ${playfair.variable} ${montserrat.variable} ${oswald.variable} ${poppins.variable} antialiased`}
+        className={`${geistSans.variable} ${anton.variable} ${playfair.variable} ${montserrat.variable} ${oswald.variable} ${poppins.variable} antialiased`}
       >
         {children}
       </body>
