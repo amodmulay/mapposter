@@ -140,7 +140,8 @@ export default function Home() {
           <a className="underline" href="https://openfreemap.org">OpenFreeMap</a>{' '}
           <a className="underline" href="https://www.openmaptiles.org/">© OpenMapTiles</a>{' '}
           Data from <a className="underline" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>{' '}
-          · <a className="underline" href="/privacy" target="_blank">Privacy</a>
+          · <a className="underline" href="/privacy" target="_blank">Privacy</a>{' '}
+          · <a className="underline" href="/impressum" target="_blank">Impressum</a>
         </p>
         <StatisticsChoice />
       </main>

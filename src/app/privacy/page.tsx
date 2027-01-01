@@ -1,14 +1,27 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { StatisticsSetting } from '@/components/StatisticsChoice';
+import { SITE_URL } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Privacy | MapPoster' };
+export const metadata: Metadata = {
+  title: 'Privacy | MapPoster',
+  description: 'What MapPoster counts, where it is kept, and who to contact about your data.',
+  alternates: { canonical: `${SITE_URL}/privacy` },
+};
 
 export default function PrivacyPage() {
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-10 text-sm leading-relaxed text-slate-700 [&_h2]:mt-4 [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-black [&_li]:ml-5 [&_li]:list-disc">
       <Link className="underline" href="/">Back to MapPoster</Link>
       <h1 className="text-2xl font-bold text-black">Privacy</h1>
+
+      <h2>Who is responsible</h2>
+      <p>
+        The controller under the GDPR is LST Amod Mulay, Pippinger Str. 105, 81247 München, Germany. For questions or
+        requests about your data, write to{' '}
+        <a className="underline" href="mailto:admin@amodmulay.com">admin@amodmulay.com</a>. See also the{' '}
+        <Link className="underline" href="/impressum">Impressum</Link>.
+      </p>
 
       <h2>What we count</h2>
       <p>
