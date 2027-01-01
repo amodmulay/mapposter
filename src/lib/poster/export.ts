@@ -1,4 +1,4 @@
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from '@/lib/maplibre';
 import { buildMapStyle, type Theme } from '@/lib/mapStyle';
 import { drawPosterFrame } from './draw';
 import { loadPosterFonts } from './fonts';
