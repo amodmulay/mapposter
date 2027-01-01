@@ -21,9 +21,12 @@ function drawText(ctx: CanvasRenderingContext2D, text: PosterText) {
     setFont(size);
     width = ctx.measureText(text.text).width;
   }
-  ctx.fillText(text.text, text.x, text.y);
+  // The browser also adds the spacing after the last letter. Leave it out, so that lines with different spacing share a centre.
+  const trailing = 'letterSpacing' in ctx ? (text.letterSpacing * size) / text.size : 0;
+  ctx.fillText(text.text, text.x + trailing / 2, text.y);
   if (text.underline) {
-    ctx.fillRect(text.x - width / 2, text.y + size * 0.45, width, Math.max(1, size / 15));
+    const inked = width - trailing;
+    ctx.fillRect(text.x - inked / 2, text.y + size * 0.45, inked, Math.max(1, size / 15));
   }
 }
 

@@ -14,7 +14,6 @@ export const MAP_CREDIT =
   'OpenFreeMap © OpenMapTiles · Data © OpenStreetMap contributors, openstreetmap.org/copyright';
 
 const CREDIT_SIZE = 20;
-const COORDS_SIZE = 40;
 const LABEL_SHARE = 0.25;
 const LINE_HEIGHT = 1.4;
 const KIESEL_WIDTH = 230;
@@ -90,25 +89,28 @@ export function computePoster({ resolution, layout, padding, theme, labels, plac
     maxWidth,
     italic: labels.italic,
     underline: labels.underline,
-    letterSpacing: labels.letterSpacing,
     fontId: labels.fontId,
     fallback: 'serif' as const,
   };
 
   const lines: Omit<PosterText, 'y'>[] = [];
   if (labels.title.trim()) {
-    lines.push({ ...styled, role: 'title', text: labels.title, size: labels.titleSize, color: titleColor, bold: true });
+    lines.push({
+      ...styled, role: 'title', text: labels.title, size: labels.titleSize,
+      color: titleColor, bold: true, letterSpacing: labels.titleSpacing,
+    });
   }
   if (labels.subtitle.trim()) {
     lines.push({
       ...styled, role: 'subtitle', text: labels.subtitle, size: labels.subtitleSize,
-      color: labels.subtitleColor ?? defaultColor, bold: false,
+      color: labels.subtitleColor ?? defaultColor, bold: false, letterSpacing: labels.subtitleSpacing,
     });
   }
   if (labels.showCoordinates) {
     lines.push({
-      ...styled, role: 'coordinates', text: formatCoordinates(place), size: COORDS_SIZE,
-      color: labels.coordsColor ?? defaultColor, bold: false, letterSpacing: 2, fontId: null, fallback: 'monospace',
+      ...styled, role: 'coordinates', text: formatCoordinates(place), size: labels.coordsSize,
+      color: labels.coordsColor ?? defaultColor, bold: false, letterSpacing: labels.coordsSpacing,
+      fontId: null, fallback: 'monospace',
     });
   }
 

@@ -69,6 +69,12 @@ for (const { size, width, height, layout, theme, font } of [
     await page.getByRole('button', { name: font, exact: true }).click();
     await page.getByLabel('Show Kiesel on the poster').check();
     await expect(preview(page)).toHaveAccessibleName(/Kiesel the pebble$/);
+    for (const [name, value] of [
+      ['Title size', '200'], ['Title letter spacing', '40'], ['Subtitle size', '90'],
+      ['Subtitle letter spacing', '0'], ['Coordinates size', '70'], ['Coordinates letter spacing', '12'],
+    ]) {
+      await page.getByRole('slider', { name, exact: true }).fill(value);
+    }
     await page.waitForTimeout(2000);
 
     const shown = await poster(page).screenshot({ path: test.info().outputPath('preview.png') });

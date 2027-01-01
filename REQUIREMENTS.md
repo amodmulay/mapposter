@@ -43,7 +43,7 @@ Users can search for a location, style the map and labels, preview the result at
 - User can choose title/subtitle/coordinate colors.
 - User can toggle italic and underline styles.
 - User can choose font family.
-- User can adjust letter spacing.
+- User can adjust the size and letter spacing of the title, subtitle and coordinates separately.
 - User can adjust title size and subtitle size.
 
 ### 4.5 Pin Customization
