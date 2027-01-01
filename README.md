@@ -45,15 +45,17 @@ If you add a new map, font or search host, allow it in the content security poli
 
 ## Audience statistics
 
-`/admin` shows figures for selling advertising: visits, visitors, countries, devices, sources, popular places, and how
-often each moment that could carry an ad occurs. It has date, country and device filters and a CSV export.
+`/admin` shows figures for selling advertising: visits, visitors, countries and regions, devices, sources, popular places,
+how often each moment that could carry an ad occurs, and sponsor results (views, visits reached, clicks and click rate).
+A view counts when at least half of a sponsor's message is visible for a second. It has date, country and device filters
+and a CSV export.
 
 - `src/lib/analytics.ts` sends events, `src/app/api/events` checks them and passes them to Supabase. Only the production
   deployment on Vercel saves anything.
-- `supabase/migrations` holds the database part. The Supabase project is shared with other apps, so apply the file with
-  the SQL editor, not with `supabase db push`. It needs that project's `public._require_admin()` function,
-  which decides who can open the dashboard (accounts listed in `public.tanken_admins`). It is already applied to the
-  `tanken` project.
+- `supabase/migrations` holds the database part. The tables are `public.mapposter_*`. The Supabase project is shared with
+  other apps, so apply both files in order with the SQL editor, not with `supabase db push`. They need that project's
+  `public._require_admin()` function, which decides who can open the dashboard (accounts listed in
+  `public.tanken_admins`). Both are already applied to the `tanken` project.
 - Visits are counted without cookies or identifiers. Returning visitors are only counted if the visitor agrees. Search
   text, addresses, coordinates and poster titles are never sent. If you collect more, update `/privacy` first.
 - Events are deleted after 13 months. `mapposter.limits()` caps how many are saved, to protect the shared database.

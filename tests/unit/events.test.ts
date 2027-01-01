@@ -68,6 +68,21 @@ describe('POST /api/events', () => {
     for (let i = 0; i < 130; i++) expect((await send({ name: 'visit', visitId })).status).toBe(204);
     expect(database).toHaveBeenCalledTimes(120);
   });
+
+  it('saves the region, pin and sponsor, and drops tags that may be an email address', async () => {
+    await send(
+      { name: 'ad_view', visitId, placement: 'editor', sponsor: 's'.repeat(100), pin: 'heart', utmSource: 'jo@example.com' },
+      { 'x-vercel-ip-country-region': 'by' },
+    );
+    expect(saved()).toMatchObject({
+      name: 'ad_view', region: 'BY', placement: 'editor', sponsor: 's'.repeat(60), pin: 'heart', utm_source: null,
+    });
+  });
+
+  it('drops unknown spaces and a region without a country', async () => {
+    await send({ name: 'ad_click', visitId, placement: 'popup' }, { 'x-vercel-ip-country': '', 'x-vercel-ip-country-region': 'BY' });
+    expect(saved()).toMatchObject({ country: null, region: null, placement: null });
+  });
 });
 
 it('recognises devices and referring sites', () => {

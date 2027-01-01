@@ -100,7 +100,9 @@ export default function Home() {
       bearing: map.getBearing(),
       pitch: map.getPitch(),
     };
-    const details = { format, size: resolution.id, theme: theme.id, layout: layout.id, area: areaRef.current };
+    const details = {
+      format, size: resolution.id, theme: theme.id, layout: layout.id, pin: labels.showPin ? pinIcon : 'none', area: areaRef.current,
+    };
     track('export_start', details);
     try {
       const { exportPoster } = await import('@/lib/poster/export');

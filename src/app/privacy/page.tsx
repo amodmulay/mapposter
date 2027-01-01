@@ -17,9 +17,10 @@ export default function PrivacyPage() {
       </p>
       <ul>
         <li>That the page was opened, that a search ran, that a place was picked, and that a poster was made.</li>
-        <li>The city or region and country of a place you pick, and the theme, layout, size and file type of a poster.</li>
-        <li>Your country, browser language, type of device, browser and operating system.</li>
+        <li>The city or region and country of a place you pick, and the theme, layout, size, pin style and file type of a poster.</li>
+        <li>Your country and region (such as the federal state), browser language, type of device, browser and operating system.</li>
         <li>The website or campaign link that brought you here, and how long the page was on screen.</li>
+        <li>That a sponsor’s message was shown on your screen or clicked.</li>
       </ul>
       <p>
         The statistics never contain your IP address, what you typed in the search box, street addresses, coordinates, or the text and
