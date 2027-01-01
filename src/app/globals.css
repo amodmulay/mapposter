@@ -20,3 +20,16 @@
     outline-offset: 2px;
   }
 }
+
+/* The opening screen. Kiesel squashes on landing and slows down at the top. */
+@keyframes kiesel-bounce {
+  0%, 100% { transform: scale(1.08, 0.9); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  12% { transform: scale(0.97, 1.04); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  50% { transform: translateY(-3.5rem); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
+  90% { transform: scale(0.97, 1.04); }
+}
+
+@keyframes kiesel-shadow {
+  0%, 100% { transform: scaleX(1.05); animation-timing-function: ease-out; }
+  50% { transform: scaleX(0.6); opacity: 0.5; animation-timing-function: ease-in; }
+}

@@ -2,7 +2,9 @@
 
 import { Loader2, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { track } from '@/lib/analytics';
 import { MAX_QUERY_LENGTH, MIN_QUERY_LENGTH, searchPlaces, type Place } from '@/lib/geocoding';
+import Kiesel from './Kiesel';
 
 interface SearchBarProps {
   onSelect: (place: Place) => void;
@@ -41,6 +43,7 @@ export default function SearchBar({ onSelect }: SearchBarProps) {
       const places = await searchPlaces(text, request.signal);
       if (request.signal.aborted) return;
       setResults(places);
+      track('search', { found: places.length > 0 });
       setMessage(places.length ? '' : `No places found for “${text}”.`);
     } catch (error) {
       if (request.signal.aborted) return;
@@ -109,7 +112,12 @@ export default function SearchBar({ onSelect }: SearchBarProps) {
           // Safari does not focus clicked buttons, so the blur would close the list before the click.
           onMouseDown={(event) => event.preventDefault()}
         >
-          {message && <p role="alert" className="px-4 py-3 text-slate-600">{message}</p>}
+          {message && (
+            <div className="flex items-center gap-3 px-4 py-3 text-slate-600">
+              <Kiesel mood="thinking" className="w-10 shrink-0" />
+              <p role="alert" className="min-w-0 break-words">{message}</p>
+            </div>
+          )}
           {results.length > 0 && (
             <ul aria-label="Search results">
               {results.map((place) => (

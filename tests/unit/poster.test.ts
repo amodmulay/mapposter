@@ -15,9 +15,10 @@ const input: PosterInput = {
   theme: themes[0] as Theme,
   place: [13.405, 52.52],
   labels: {
-    title: 'BERLIN', subtitle: 'GERMANY', showCoordinates: true, showPin: true,
+    title: 'BERLIN', subtitle: 'GERMANY', showCoordinates: true, showPin: true, showKiesel: false,
     titleColor: null, subtitleColor: null, coordsColor: null, italic: false, underline: false,
-    fontId: 'classic', letterSpacing: 10, titleSize: 140, subtitleSize: 60,
+    fontId: 'classic', titleSize: 140, subtitleSize: 60, coordsSize: 40,
+    titleSpacing: 10, subtitleSpacing: 10, coordsSpacing: 2,
   },
 };
 const roles = (value: PosterInput) => computePoster(value).texts.map((text) => text.role);
@@ -54,14 +55,50 @@ describe('computePoster', () => {
     expect(spec.texts[1].color).toBe('#ef4444');
   });
 
+  it('sets the size and letter spacing of each line separately', () => {
+    const style = (labels = {}) =>
+      computePoster({ ...input, labels: { ...input.labels, ...labels } }).texts.map((text) => [text.size, text.letterSpacing]);
+    const [title, subtitle, coordinates, credit] = style();
+    expect([title, subtitle, coordinates]).toEqual([[140, 10], [60, 10], [40, 2]]);
+    expect(style({ titleSize: 100, titleSpacing: 30 })).toEqual([[100, 30], subtitle, coordinates, credit]);
+    expect(style({ subtitleSize: 90, subtitleSpacing: 0 })).toEqual([title, [90, 0], coordinates, credit]);
+    expect(style({ coordsSize: 70, coordsSpacing: 15 })).toEqual([title, subtitle, [70, 15], credit]);
+  });
+
+  it('seats Kiesel on the map edge, or above the labels when they are on the map', () => {
+    const withKiesel = (layout: PosterLayout, labels = {}) =>
+      computePoster({ ...input, layout, labels: { ...input.labels, showKiesel: true, ...labels } });
+    const [classic, minimal] = layouts as PosterLayout[];
+    expect(computePoster(input).kiesel).toBeNull();
+
+    const below = withKiesel(classic);
+    expect(below.texts).toEqual(computePoster(input).texts);
+    expect(below.kiesel!.y + below.kiesel!.height).toBeCloseTo(below.map.y + below.map.height);
+
+    for (const labels of [{}, { title: '', subtitle: '', showCoordinates: false }]) {
+      const overlay = withKiesel(minimal, labels);
+      const [first] = overlay.texts;
+      expect(overlay.kiesel!.y + overlay.kiesel!.height).toBeLessThan(first.y - first.size / 2);
+      expect(overlay.gradient!.y).toBeLessThan(overlay.kiesel!.y);
+    }
+  });
+
   const cases = RESOLUTIONS.flatMap((resolution) =>
     (layouts as PosterLayout[]).flatMap((layout) =>
       PADDINGS.map((padding) => ({ resolution, layout, padding: padding.id, name: `${resolution.id} ${layout.id} ${padding.id}` })),
     ),
   );
   it.each(cases)('fits the largest labels and the credit: $name', ({ resolution, layout, padding }) => {
-    const labels = { ...input.labels, titleSize: LABEL_LIMITS.titleSize.max, subtitleSize: LABEL_LIMITS.subtitleSize.max };
-    const { texts, map, height } = computePoster({ ...input, resolution, layout, padding, labels });
+    const labels = {
+      ...input.labels, titleSize: LABEL_LIMITS.titleSize.max, subtitleSize: LABEL_LIMITS.subtitleSize.max,
+      coordsSize: LABEL_LIMITS.coordsSize.max,
+    };
+    const { texts, map, height, kiesel } = computePoster({
+      ...input, resolution, layout, padding, labels: { ...labels, showKiesel: true },
+    });
+    expect(kiesel!.x).toBeGreaterThanOrEqual(map.x);
+    expect(kiesel!.x + kiesel!.width).toBeLessThanOrEqual(map.x + map.width);
+    expect(kiesel!.y).toBeGreaterThanOrEqual(map.y);
     expect(texts.at(-1)?.text).toBe(MAP_CREDIT);
     let bottom = layout.styles.labelPosition === 'overlay' ? map.y : map.y + map.height;
     for (const text of texts) {

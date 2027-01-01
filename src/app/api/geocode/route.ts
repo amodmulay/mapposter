@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { MAX_QUERY_LENGTH, MIN_QUERY_LENGTH } from '@/lib/geocoding';
+import { clientAddress } from '@/lib/server/rateLimit';
 import { allowClient, BusyError, findPlaces } from '@/lib/server/nominatim';
 
 function failure(status: number, error: string) {
@@ -15,8 +16,7 @@ export async function GET(request: NextRequest) {
     return failure(400, `Search for ${MIN_QUERY_LENGTH} to ${MAX_QUERY_LENGTH} characters.`);
   }
 
-  const client = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
-  if (!allowClient(client)) return failure(429, 'Too many searches.');
+  if (!allowClient(clientAddress(request.headers))) return failure(429, 'Too many searches.');
 
   try {
     const places = await findPlaces(query);

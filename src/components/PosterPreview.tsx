@@ -2,7 +2,8 @@
 
 import dynamic from 'next/dynamic';
 import type { Map as MapLibreMap } from 'maplibre-gl';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Kiesel from '@/components/Kiesel';
 import type { Theme } from '@/lib/mapStyle';
 import { drawPosterFrame } from '@/lib/poster/draw';
 import { loadPosterFonts } from '@/lib/poster/fonts';
@@ -24,6 +25,15 @@ export default function PosterPreview({ spec, theme, pin, initialCenter, initial
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [stage, setStage] = useState({ width: 0, height: 0, dpr: 1 });
+
+  const [mapLoading, setMapLoading] = useState(true);
+  const handleMapReady = useCallback((map: MapLibreMap | null) => {
+    const finish = () => setMapLoading(false);
+    map?.once('load', finish);
+    // Show whatever did load rather than waiting for ever.
+    map?.once('error', finish);
+    onMapReady(map);
+  }, [onMapReady]);
 
   useEffect(() => {
     if (!stageRef.current) return;
@@ -60,7 +70,8 @@ export default function PosterPreview({ spec, theme, pin, initialCenter, initial
     };
   }, [spec, pixelRatio]);
 
-  const description = spec.texts.filter((text) => text.role !== 'credit').map((text) => text.text).join(', ');
+  const description = spec.texts.filter((text) => text.role !== 'credit').map((text) => text.text)
+    .concat(spec.kiesel ? 'Kiesel the pebble' : []).join(', ');
 
   return (
     <div ref={stageRef} className="relative min-h-0 flex-1">
@@ -86,8 +97,20 @@ export default function PosterPreview({ spec, theme, pin, initialCenter, initial
                 theme={theme}
                 pin={pin}
                 pixelRatio={pixelRatio}
-                onReady={onMapReady}
+                onReady={handleMapReady}
               />
+              {mapLoading && (
+                <div
+                  role="status"
+                  className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
+                  style={{ gap: 40, fontSize: 70, color: theme.ui.text, backgroundColor: theme.map.land }}
+                >
+                  <span style={{ width: 500 }}>
+                    <Kiesel mood="thinking" color={theme.ui.text} faceColor={theme.map.land} />
+                  </span>
+                  Loading the map…
+                </div>
+              )}
             </div>
             <canvas
               ref={canvasRef}

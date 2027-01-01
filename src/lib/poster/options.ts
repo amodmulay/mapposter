@@ -51,4 +51,5 @@ export const LABEL_LIMITS = {
   letterSpacing: { min: -5, max: 60 },
   titleSize: { min: 60, max: 320 },
   subtitleSize: { min: 30, max: 160 },
+  coordsSize: { min: 20, max: 120 },
 };

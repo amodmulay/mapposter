@@ -8,7 +8,10 @@ const marker = (page: Page) => page.locator('.maplibregl-marker');
 
 async function openApp(page: Page) {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(marker(page)).toBeVisible();
+  await expect(page.getByText('Loading the map…')).toHaveCount(0);
   await page.waitForTimeout(1500);
 }
 
@@ -64,12 +67,21 @@ for (const { size, width, height, layout, theme, font } of [
     await page.getByRole('button', { name: layout }).click();
     await page.getByRole('button', { name: theme, exact: true }).click();
     await page.getByRole('button', { name: font, exact: true }).click();
+    await page.getByLabel('Show Kiesel on the poster').check();
+    await expect(preview(page)).toHaveAccessibleName(/Kiesel the pebble$/);
+    for (const [name, value] of [
+      ['Title size', '200'], ['Title letter spacing', '40'], ['Subtitle size', '90'],
+      ['Subtitle letter spacing', '0'], ['Coordinates size', '70'], ['Coordinates letter spacing', '12'],
+    ]) {
+      await page.getByRole('slider', { name, exact: true }).fill(value);
+    }
     await page.waitForTimeout(2000);
 
     const shown = await poster(page).screenshot({ path: test.info().outputPath('preview.png') });
     const { name, data } = await exportFile(page, 'png');
     await writeFile(test.info().outputPath('export.png'), data);
-    expect(name).toBe('map-poster-berlin.png');
+    expect(name).toBe('map-poster-lochhausen.png');
+    await expect(page.getByText('Your poster is ready.')).toBeVisible();
     expect([data.readUInt32BE(16), data.readUInt32BE(20)]).toEqual([width, height]);
     // Smoothing along edges accounts for up to 5%. A different map area changes about half the squares.
     expect(await difference(page, shown, data)).toBeLessThan(0.07);
@@ -105,10 +117,10 @@ test('the pin and coordinates stay on the place when the map moves', async ({ pa
 
   const after = (await marker(page).boundingBox())!;
   expect(after.x - before.x).toBeGreaterThan(80);
-  await expect(preview(page)).toHaveAccessibleName(/52\.5200° N \/ 13\.4050° E/);
+  await expect(preview(page)).toHaveAccessibleName(/48\.1802° N \/ 11\.4058° E/);
 
   await page.getByRole('button', { name: 'Move place to map centre' }).click();
-  await expect(preview(page)).not.toHaveAccessibleName(/13\.4050° E/);
+  await expect(preview(page)).not.toHaveAccessibleName(/11\.4058° E/);
 });
 
 test('search runs on Enter, works from the keyboard and reports problems', async ({ page }) => {
@@ -159,11 +171,31 @@ test('security headers allow everything the app needs', async ({ page }) => {
   const response = await page.goto('/');
   expect(response!.headers()['content-security-policy']).toContain("frame-ancestors 'none'");
   expect(response!.headers()['x-content-type-options']).toBe('nosniff');
+  await page.getByRole('button', { name: 'Start' }).click();
   await expect(marker(page)).toBeVisible();
   await exportFile(page, 'pdf');
   expect(blocked).toEqual([]);
   expect(unexpected).toEqual([]);
   expect((await page.request.get('/_next/image?url=%2Ffavicon.ico&w=64&q=75')).status()).toBe(404);
+});
+
+test('the opening screen introduces the app and stays until Start is pressed', async ({ page }) => {
+  await mockNetwork(page);
+  const intro = page.getByRole('dialog', { name: 'MapPoster' });
+  await page.goto('/');
+  await expect(intro).toContainText('turn its map into a poster');
+  await expect(intro.locator('[data-kiesel]')).not.toHaveCSS('animation-name', 'none');
+  await expect(page.locator('dialog:modal')).toBeVisible();
+  for (let press = 0; press < 3; press++) await page.keyboard.press('Escape');
+  await page.mouse.click(5, 5);
+  await page.waitForTimeout(6000);
+  await expect(page.locator('dialog:modal')).toBeVisible();
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(intro.locator('[data-kiesel]')).toHaveCSS('animation-name', 'none');
+  await intro.getByRole('button', { name: 'Start' }).click();
+  await expect(intro).toHaveCount(0);
+  await expect(page.getByRole('searchbox')).toBeVisible();
 });
 
 test('fits a phone screen', async ({ page }) => {
