@@ -179,6 +179,15 @@ test('security headers allow everything the app needs', async ({ page }) => {
   expect((await page.request.get('/_next/image?url=%2Ffavicon.ico&w=64&q=75')).status()).toBe(404);
 });
 
+test('the interface uses its own font', async ({ page }) => {
+  await mockNetwork(page);
+  await openApp(page);
+  await expect(page.getByRole('heading', { name: 'MapPoster' })).toHaveCSS('font-family', /^"?Geist/);
+  await expect
+    .poll(() => page.evaluate(() => [...document.fonts].some((f) => /^"?Geist"?$/.test(f.family) && f.status === 'loaded')))
+    .toBe(true);
+});
+
 test('the opening screen introduces the app and stays until Start is pressed', async ({ page }) => {
   await mockNetwork(page);
   const intro = page.getByRole('dialog', { name: 'MapPoster' });

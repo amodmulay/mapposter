@@ -16,6 +16,8 @@ export const MAP_CREDIT =
 const CREDIT_SIZE = 20;
 const LABEL_SHARE = 0.25;
 const LINE_HEIGHT = 1.4;
+/** Tightest letter spacing, as a share of the text size. Anything tighter makes small letters overlap. */
+const MIN_SPACING = -0.08;
 const KIESEL_WIDTH = 230;
 const KIESEL_HEIGHT =
   (KIESEL_WIDTH * (KIESEL_BODY_BOX.bottom - KIESEL_BODY_BOX.top)) / (KIESEL_BODY_BOX.right - KIESEL_BODY_BOX.left);
@@ -140,7 +142,8 @@ export function computePoster({ resolution, layout, padding, theme, labels, plac
   const texts: PosterText[] = lines.map((line) => {
     const size = line.size * fit;
     const lineHeight = size * LINE_HEIGHT;
-    const placed = { ...line, size, letterSpacing: line.letterSpacing * fit, y: y + lineHeight / 2 };
+    const letterSpacing = Math.max(line.letterSpacing * fit, size * MIN_SPACING);
+    const placed = { ...line, size, letterSpacing, y: y + lineHeight / 2 };
     y += lineHeight;
     return placed;
   });
