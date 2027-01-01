@@ -29,9 +29,13 @@ export interface PosterLabels {
   italic: boolean;
   underline: boolean;
   fontId: string;
-  letterSpacing: number;
   titleSize: number;
   subtitleSize: number;
+  coordsSize: number;
+  /** Letter spacing of each line, in poster units. */
+  titleSpacing: number;
+  subtitleSpacing: number;
+  coordsSpacing: number;
 }
 
 export interface Resolution {

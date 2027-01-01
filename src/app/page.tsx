@@ -40,9 +40,12 @@ const START_SETTINGS: PosterSettings = {
     italic: false,
     underline: false,
     fontId: 'classic',
-    letterSpacing: 10,
     titleSize: 140,
     subtitleSize: 60,
+    coordsSize: 40,
+    titleSpacing: 10,
+    subtitleSpacing: 10,
+    coordsSpacing: 2,
   },
 };
 

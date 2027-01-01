@@ -130,13 +130,15 @@ export function TextField({ label, value, onChange }: { label: string; value: st
 
 interface SliderProps {
   label: string;
+  /** Full name for screen readers, when the label is short. */
+  name?: string;
   value: number;
   min: number;
   max: number;
   onChange: (value: number) => void;
 }
 
-export function Slider({ label, value, min, max, onChange }: SliderProps) {
+export function Slider({ label, name, value, min, max, onChange }: SliderProps) {
   return (
     <label className="flex flex-col gap-1">
       <span className={`flex justify-between ${fieldLabel}`}>
@@ -145,6 +147,7 @@ export function Slider({ label, value, min, max, onChange }: SliderProps) {
       </span>
       <input
         type="range"
+        aria-label={name}
         min={min}
         max={max}
         value={value}
