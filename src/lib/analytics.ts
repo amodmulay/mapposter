@@ -8,7 +8,7 @@ import type { Area } from './geocoding';
  * poster titles are never sent.
  */
 export const EVENT_NAMES = [
-  'visit', 'search', 'place', 'design', 'export_start', 'export', 'export_failed', 'engaged',
+  'visit', 'search', 'place', 'design', 'export_start', 'export', 'export_failed', 'engaged', 'ad_view', 'ad_click',
 ] as const;
 export type EventName = (typeof EVENT_NAMES)[number];
 
@@ -22,6 +22,9 @@ export interface EventDetails {
   layout?: string;
   size?: string;
   format?: string;
+  pin?: string;
+  placement?: string;
+  sponsor?: string;
   found?: boolean;
   seconds?: number;
 }

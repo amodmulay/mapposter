@@ -5,8 +5,8 @@ import { Download } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { setChoice } from '@/lib/analytics';
 import {
-  addDays, adMoments, BREAKDOWNS, change, countDays, countryName, dailyRows, formatNumber, funnel, labelName, percent,
-  reportRows, toCsv, today, type Filters, type Stats,
+  addDays, adMoments, BREAKDOWNS, change, clickRate, countDays, countryName, dailyRows, formatNumber, funnel, labelName, percent,
+  reportRows, spaceName, toCsv, today, type Filters, type Stats,
 } from '@/lib/admin/stats';
 import { BarList, Card, HourGrid } from './charts';
 import DailyChart from './DailyChart';
@@ -162,7 +162,7 @@ function Report({ stats, filters, onSaveDaily }: { stats: Stats; filters: Filter
       </Card>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <Card title="Room for ads" subtitle="Views an ad would have had at each moment. No ads run yet.">
+        <Card title="Room for ads" subtitle="Views an ad would have had at each moment.">
           <table className="w-full text-sm tabular-nums">
             <thead>
               <tr className="text-right text-xs text-slate-600 [&>th]:pb-2 [&>th]:font-normal">
@@ -192,6 +192,39 @@ function Report({ stats, filters, onSaveDaily }: { stats: Stats; filters: Filter
           <BarList rows={funnel(current).map(({ name, n }) => ({ name, n }))} total={current.visits} unit="visits" />
         </Card>
       </div>
+
+      <Card title="Sponsor results">
+        {stats.ads.length ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm tabular-nums">
+              <thead>
+                <tr className="text-right text-xs text-slate-600 [&>th]:pb-2 [&>th]:pl-3 [&>th]:font-normal">
+                  <th scope="col" className="!pl-0 text-left">Space</th>
+                  <th scope="col" className="text-left">Sponsor</th>
+                  <th scope="col">Views</th>
+                  <th scope="col">Visits reached</th>
+                  <th scope="col">Clicks</th>
+                  <th scope="col">Click rate</th>
+                </tr>
+              </thead>
+              <tbody>
+                {stats.ads.map((ad) => (
+                  <tr key={`${ad.placement} ${ad.sponsor}`} className="border-t border-gray-200 text-right [&>td]:py-2 [&>td]:pl-3">
+                    <th scope="row" className="py-2 text-left font-normal">{spaceName(ad.placement)}</th>
+                    <td className="text-left">{ad.sponsor}</td>
+                    <td>{formatNumber(ad.views)}</td>
+                    <td>{formatNumber(ad.visits)}</td>
+                    <td>{formatNumber(ad.clicks)}</td>
+                    <td>{clickRate(ad)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="text-sm text-slate-600">No sponsor has been shown in this period.</p>
+        )}
+      </Card>
 
       <Card title="When people visit" subtitle="Visits by weekday and hour, in your time zone">
         <HourGrid hours={stats.hours} />

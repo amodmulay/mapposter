@@ -27,11 +27,17 @@ describe('dashboard figures', () => {
     expect(labelName('languages', 'de')).toBe('German');
     expect(labelName('themes', 'coral')).toBe('Coral');
     expect(labelName('referrers', '')).toBe('Direct or unknown');
+    expect(labelName('regions', 'DE-BY')).toBe('Bavaria, Germany');
+    expect(labelName('regions', 'IT-62')).toBe('62, Italy');
+    expect(labelName('regions', '')).toBe('Regions with fewer than 5 visits');
+    expect(labelName('pins', 'none')).toBe('No pin');
+    expect(labelName('pins', 'heart')).toBe('Heart');
   });
 
   it('exports CSV that spreadsheets cannot run as formulas', () => {
     expect(toCsv([['=1+1', 'a "b", c', 3]])).toBe(`'=1+1,"a ""b"", c",3`);
     expect(toCsv(reportRows(sampleStats('2026-12-10'), filters))).toContain('Countries,Germany,visits,120');
+    expect(toCsv(reportRows(sampleStats('2026-12-10'), filters))).toContain('Sponsor results,In the settings: Frame Shop,click rate,2.5%');
   });
 
   it('uses round axis steps', () => {

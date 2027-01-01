@@ -28,6 +28,16 @@ export interface DailyRow {
   exports: number;
 }
 
+/** How one sponsor did in one advertising space. */
+export interface AdResult {
+  placement: string;
+  sponsor: string;
+  views: number;
+  clicks: number;
+  /** Visits in which the message was seen. */
+  visits: number;
+}
+
 export interface Stats {
   current: Overview;
   previous: Overview;
@@ -36,6 +46,7 @@ export interface Stats {
   hours: { weekday: number; hour: number; visits: number }[];
   breakdowns: Partial<Record<Section, { label: string; n: number }[]>>;
   all_countries: string[];
+  ads: AdResult[];
   usage: { today: number; per_day: number; stored: number; total: number };
 }
 
@@ -48,13 +59,14 @@ export interface Filters {
 
 export type Section =
   | 'countries' | 'devices' | 'systems' | 'browsers' | 'languages' | 'referrers' | 'campaigns'
-  | 'places' | 'destinations' | 'poster_places' | 'themes' | 'layouts' | 'sizes' | 'formats';
+  | 'places' | 'destinations' | 'poster_places' | 'themes' | 'layouts' | 'sizes' | 'formats' | 'regions' | 'pins';
 
 export const BREAKDOWNS: { group: string; sections: { id: Section; title: string; unit: string }[] }[] = [
   {
     group: 'Who visits',
     sections: [
       { id: 'countries', title: 'Countries', unit: 'visits' },
+      { id: 'regions', title: 'Regions', unit: 'visits' },
       { id: 'languages', title: 'Languages', unit: 'visits' },
       { id: 'devices', title: 'Devices', unit: 'visits' },
       { id: 'systems', title: 'Operating systems', unit: 'visits' },
@@ -75,6 +87,7 @@ export const BREAKDOWNS: { group: string; sections: { id: Section; title: string
       { id: 'destinations', title: 'Countries of those places', unit: 'picks' },
       { id: 'poster_places', title: 'Places on posters', unit: 'posters' },
       { id: 'themes', title: 'Themes', unit: 'posters' },
+      { id: 'pins', title: 'Pins', unit: 'posters' },
       { id: 'layouts', title: 'Layouts', unit: 'posters' },
       { id: 'sizes', title: 'Sizes', unit: 'posters' },
       { id: 'formats', title: 'File types', unit: 'posters' },
@@ -122,6 +135,27 @@ function displayName(type: 'region' | 'language', code: string): string {
 
 export const countryName = (code: string) => (code === '?' ? 'Unknown' : displayName('region', code));
 
+const GERMAN_STATES: Record<string, string> = {
+  BW: 'Baden-Württemberg', BY: 'Bavaria', BE: 'Berlin', BB: 'Brandenburg', HB: 'Bremen', HH: 'Hamburg', HE: 'Hesse',
+  MV: 'Mecklenburg-Western Pomerania', NI: 'Lower Saxony', NW: 'North Rhine-Westphalia', RP: 'Rhineland-Palatinate',
+  SL: 'Saarland', SN: 'Saxony', ST: 'Saxony-Anhalt', SH: 'Schleswig-Holstein', TH: 'Thuringia',
+};
+
+/** Takes 'DE-BY'. An empty label stands for all the regions too small to show on their own. */
+function regionName(label: string): string {
+  if (!label) return 'Regions with fewer than 5 visits';
+  const [country, code] = label.split('-');
+  return `${(country === 'DE' && GERMAN_STATES[code]) || code}, ${countryName(country)}`;
+}
+
+const SPACES: Record<string, string> = {
+  intro: 'Opening screen', preview: 'Below the poster', editor: 'In the settings', download: 'After a download',
+};
+
+export const spaceName = (placement: string) => SPACES[placement] ?? placement;
+
+export const clickRate = ({ clicks, views }: AdResult) => (views ? `${((100 * clicks) / views).toFixed(1)}%` : '–');
+
 export function labelName(section: Section, label: string): string {
   const named = (items: { id: string; name: string }[]) => items.find((item) => item.id === label)?.name ?? label;
   switch (section) {
@@ -137,6 +171,10 @@ export function labelName(section: Section, label: string): string {
       return label || 'Direct or unknown';
     case 'devices':
       return label === '?' ? 'Unknown' : label[0].toUpperCase() + label.slice(1);
+    case 'regions':
+      return regionName(label);
+    case 'pins':
+      return label === 'none' ? 'No pin' : label[0].toUpperCase() + label.slice(1);
     case 'formats':
       return label.toUpperCase();
     case 'themes':
@@ -200,6 +238,13 @@ export function reportRows(stats: Stats, filters: Filters): Cell[][] {
   }
   for (const moment of adMoments(stats, filters)) {
     rows.push(['Ad moments', moment.name, 'views', moment.views], ['Ad moments', moment.name, 'expected in 30 days', moment.next30]);
+  }
+  for (const ad of stats.ads) {
+    const item = `${spaceName(ad.placement)}: ${ad.sponsor}`;
+    rows.push(
+      ['Sponsor results', item, 'views', ad.views], ['Sponsor results', item, 'visits reached', ad.visits],
+      ['Sponsor results', item, 'clicks', ad.clicks], ['Sponsor results', item, 'click rate', clickRate(ad)],
+    );
   }
   for (const { sections } of BREAKDOWNS) {
     for (const { id, title, unit } of sections) {

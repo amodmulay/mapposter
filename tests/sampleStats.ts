@@ -18,8 +18,11 @@ export function sampleStats(lastDay: string): Stats {
       devices: [{ label: 'mobile', n: 150 }, { label: 'desktop', n: 50 }],
       places: [{ label: 'Rome, IT', n: 70 }, { label: 'Hamburg, DE', n: 50 }],
       themes: [{ label: 'coral', n: 50 }],
+      regions: [{ label: 'DE-BY', n: 60 }, { label: '', n: 3 }],
+      pins: [{ label: 'heart', n: 30 }, { label: 'none', n: 20 }],
     },
     all_countries: ['DE', 'IT'],
+    ads: [{ placement: 'editor', sponsor: 'Frame Shop', views: 80, clicks: 2, visits: 60 }],
     usage: { today: 100, per_day: 20_000, stored: 900, total: 400_000 },
   };
 }
