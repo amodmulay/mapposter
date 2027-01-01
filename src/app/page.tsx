@@ -17,7 +17,8 @@ import { computePoster } from '@/lib/poster/layout';
 import { RESOLUTIONS } from '@/lib/poster/options';
 import type { ExportFormat, LngLat, PosterLabels, PosterLayout } from '@/lib/poster/types';
 
-const START_PLACE: LngLat = [13.405, 52.52];
+/** Lochhausen, a district in the west of Munich. */
+const START_PLACE: LngLat = [11.4058, 48.1802];
 const START_ZOOM = 13;
 const PLACE_ZOOM = 15;
 
@@ -29,8 +30,8 @@ const START_SETTINGS: PosterSettings = {
   pinIcon: 'pin',
   pinColor: '#ef4444',
   labels: {
-    title: 'BERLIN',
-    subtitle: 'GERMANY',
+    title: 'LOCHHAUSEN',
+    subtitle: 'MUNICH, GERMANY',
     showCoordinates: true,
     showPin: true,
     showKiesel: false,

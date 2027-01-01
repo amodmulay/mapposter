@@ -74,7 +74,7 @@ for (const { size, width, height, layout, theme, font } of [
     const shown = await poster(page).screenshot({ path: test.info().outputPath('preview.png') });
     const { name, data } = await exportFile(page, 'png');
     await writeFile(test.info().outputPath('export.png'), data);
-    expect(name).toBe('map-poster-berlin.png');
+    expect(name).toBe('map-poster-lochhausen.png');
     await expect(page.getByText('Your poster is ready.')).toBeVisible();
     expect([data.readUInt32BE(16), data.readUInt32BE(20)]).toEqual([width, height]);
     // Smoothing along edges accounts for up to 5%. A different map area changes about half the squares.
@@ -111,10 +111,10 @@ test('the pin and coordinates stay on the place when the map moves', async ({ pa
 
   const after = (await marker(page).boundingBox())!;
   expect(after.x - before.x).toBeGreaterThan(80);
-  await expect(preview(page)).toHaveAccessibleName(/52\.5200° N \/ 13\.4050° E/);
+  await expect(preview(page)).toHaveAccessibleName(/48\.1802° N \/ 11\.4058° E/);
 
   await page.getByRole('button', { name: 'Move place to map centre' }).click();
-  await expect(preview(page)).not.toHaveAccessibleName(/13\.4050° E/);
+  await expect(preview(page)).not.toHaveAccessibleName(/11\.4058° E/);
 });
 
 test('search runs on Enter, works from the keyboard and reports problems', async ({ page }) => {
