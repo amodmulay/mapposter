@@ -65,6 +65,15 @@ describe('computePoster', () => {
     expect(style({ coordsSize: 70, coordsSpacing: 15 })).toEqual([title, subtitle, [70, 15], credit]);
   });
 
+  it('limits tight letter spacing on small text, so that the letters do not overlap', () => {
+    const { texts } = computePoster({
+      ...input,
+      labels: { ...input.labels, titleSpacing: -5, coordsSize: LABEL_LIMITS.coordsSize.min, coordsSpacing: LABEL_LIMITS.letterSpacing.min },
+    });
+    expect(texts[0].letterSpacing).toBe(-5);
+    expect(texts[2].letterSpacing).toBeCloseTo(-1.6);
+  });
+
   it('seats Kiesel on the map edge, or above the labels when they are on the map', () => {
     const withKiesel = (layout: PosterLayout, labels = {}) =>
       computePoster({ ...input, layout, labels: { ...input.labels, showKiesel: true, ...labels } });

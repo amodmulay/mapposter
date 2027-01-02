@@ -45,12 +45,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${anton.variable} ${playfair.variable} ${montserrat.variable} ${oswald.variable} ${poppins.variable} antialiased`}
-      >
-        {children}
-      </body>
+    // The font variables must be on the html element, because that is where Tailwind sets the page font.
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${anton.variable} ${playfair.variable} ${montserrat.variable} ${oswald.variable} ${poppins.variable}`}
+    >
+      <body className="antialiased">{children}</body>
     </html>
   );
 }
